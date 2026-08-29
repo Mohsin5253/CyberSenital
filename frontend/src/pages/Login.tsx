@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Github, Loader2, Lock, Mail, ShieldCheck, Zap } from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck, Zap } from "lucide-react";
 import { HeroLogo } from "../components/Logo";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../components/ui/Toast";

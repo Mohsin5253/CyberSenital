@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Github, Loader2, ShieldCheck, UserPlus, Zap } from "lucide-react";
+import { Eye, EyeOff, Loader2, ShieldCheck, UserPlus, Zap } from "lucide-react";
 import { HeroLogo } from "../components/Logo";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../components/ui/Toast";
@@ -23,7 +23,7 @@ function GoogleIcon({ className = "h-4 w-4" }: { className?: string }) {
 
 export default function Register() {
   const { register, isAuthenticated } = useAuth();
-  const { success, warning, error, info } = useToast();
+  const { success, warning, error } = useToast();
   const navigate = useNavigate();
   const [form, setForm] = useState({
     full_name: "",
