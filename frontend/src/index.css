@@ -1,0 +1,264 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Cinematic Dark SOC Theme Variables ── */
+:root {
+  /* Enforce Dark Mode everywhere */
+  --surface: #050811; /* Near-black background */
+  --surface-alt: #0a1122; /* Deep navy */
+  --surface-raised: #101931;
+  --surface-border: #1a2846;
+  --surface-border-strong: #2a3c63;
+  --on-surface: #f1f5f9;
+  --on-surface-muted: #94a3b8;
+  --on-surface-faint: #475569;
+  --chart-grid: #1a2846;
+  --chart-grid-alt: #101931;
+}
+
+/* Force .dark just in case, but map everything to the same dark luxurious palette */
+.dark, .light {
+  --surface: #050811;
+  --surface-alt: #0a1122;
+  --surface-raised: #101931;
+  --surface-border: #1e2c4b;
+  --surface-border-strong: #2a3c63;
+  --on-surface: #f8fafc;
+  --on-surface-muted: #94a3b8;
+  --on-surface-faint: #475569;
+  --chart-grid: #1e2c4b;
+  --chart-grid-alt: #101931;
+}
+
+@layer base {
+  html {
+    @apply antialiased;
+    @apply bg-black text-slate-200;
+  }
+  
+  body {
+    @apply min-h-screen font-sans;
+    background-image:
+      linear-gradient(rgba(34, 211, 238, 0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 211, 238, 0.02) 1px, transparent 1px),
+      radial-gradient(1200px 800px at 50% -20%, rgba(14, 165, 233, 0.08), transparent 60%),
+      radial-gradient(1000px 600px at 110% 110%, rgba(167, 139, 250, 0.05), transparent 60%),
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
+    background-size: 60px 60px, 60px 60px, 100% 100%, 100% 100%, 120px 120px;
+    background-attachment: fixed;
+    background-color: var(--surface);
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded;
+    background: var(--surface-border-strong);
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+}
+
+@layer components {
+  /* ── Premium Glass Card ── */
+  .glass {
+    @apply rounded-[16px] border backdrop-blur-xl relative overflow-hidden;
+    border-color: rgba(30, 44, 75, 0.7);
+    background: linear-gradient(145deg, rgba(10, 17, 34, 0.7) 0%, rgba(5, 8, 17, 0.8) 100%);
+    box-shadow: 
+      0 4px 24px -2px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(to bottom right, rgba(255, 255, 255, 0.08), transparent 50%, rgba(255, 255, 255, 0.02));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  .glass-hover {
+    @apply transition-all duration-300;
+  }
+  .glass-hover:hover {
+    border-color: rgba(34, 211, 238, 0.4);
+    box-shadow: 
+      0 8px 32px -4px rgba(0, 0, 0, 0.6),
+      0 0 20px rgba(34, 211, 238, 0.1),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+  }
+
+  .glass-solid {
+    @apply rounded-[16px] border;
+    border-color: var(--surface-border);
+    background: var(--surface-alt);
+  }
+
+  .kpi-value {
+    @apply font-mono text-3xl font-medium tracking-tight bg-clip-text text-transparent bg-gradient-to-br from-white to-slate-400;
+  }
+
+  .nav-item {
+    @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 relative;
+    color: var(--on-surface-muted);
+  }
+  .nav-item:hover {
+    background: rgba(16, 25, 49, 0.6);
+    color: var(--on-surface);
+  }
+  .nav-item.active {
+    background: linear-gradient(90deg, rgba(34, 211, 238, 0.15) 0%, rgba(34, 211, 238, 0.0) 100%);
+    color: #22d3ee;
+    border-left: 2px solid #22d3ee;
+    border-radius: 0 12px 12px 0;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-wider uppercase backdrop-blur-md;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50 relative overflow-hidden;
+  }
+  .btn-primary {
+    @apply btn text-white;
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 15px rgba(14, 165, 233, 0.3);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 0 25px rgba(14, 165, 233, 0.5);
+    transform: translateY(-1px);
+  }
+  .btn-ghost {
+    @apply btn text-slate-300;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--surface-border);
+  }
+  .btn-ghost:hover {
+    border-color: rgba(34, 211, 238, 0.5);
+    background: rgba(34, 211, 238, 0.05);
+    color: white;
+  }
+  .btn-danger {
+    @apply btn text-white;
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+  }
+  .btn-danger:hover {
+    box-shadow: 0 0 25px rgba(239, 68, 68, 0.5);
+  }
+
+  .input {
+    @apply w-full rounded-xl px-4 py-2.5 text-sm outline-none transition-all duration-300;
+    border: 1px solid var(--surface-border);
+    background: rgba(0, 0, 0, 0.2);
+    color: var(--on-surface);
+  }
+  .input::placeholder {
+    color: var(--on-surface-faint);
+  }
+  .input:focus {
+    border-color: #22d3ee;
+    background: rgba(34, 211, 238, 0.02);
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1);
+  }
+
+  .label {
+    @apply mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.15em];
+    color: var(--on-surface-faint);
+  }
+
+  .table-base {
+    @apply w-full text-left text-sm;
+  }
+  .table-base thead th {
+    @apply border-b px-4 py-3 text-[10px] font-semibold uppercase tracking-wider;
+    border-color: var(--surface-border);
+    color: var(--on-surface-faint);
+    background: rgba(0, 0, 0, 0.2);
+  }
+  .table-base tbody td {
+    @apply border-b px-4 py-3;
+    border-color: var(--surface-border);
+  }
+  .table-base tbody tr {
+    @apply transition-colors duration-200;
+  }
+  .table-base tbody tr:hover {
+    background: rgba(34, 211, 238, 0.03);
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-lg;
+    background: linear-gradient(90deg, var(--surface-raised) 0%, var(--surface-border) 50%, var(--surface-raised) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite linear;
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@layer utilities {
+  .animate-pulse-slow {
+    animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  .animate-pulse-slower {
+    animation: pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+}
+
+/* React Flow Dark SOC Theme */
+.react-flow {
+  background: transparent;
+}
+.react-flow__node {
+  font-family: inherit;
+}
+.react-flow__edge-path {
+  stroke: rgba(148, 163, 184, 0.3);
+  stroke-width: 1.5;
+}
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: #22d3ee;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 5px rgba(34, 211, 238, 0.5));
+}
+.react-flow__controls {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  backdrop-filter: blur(8px);
+  background: rgba(10, 17, 34, 0.8) !important;
+}
+.react-flow__controls button {
+  background: transparent !important;
+  color: #94a3b8 !important;
+  border-bottom: 1px solid rgba(255,255,255,0.05) !important;
+}
+.react-flow__controls button:hover {
+  background: rgba(255,255,255,0.05) !important;
+  color: #fff !important;
+}
+.react-flow__attribution {
+  display: none;
+}
+
