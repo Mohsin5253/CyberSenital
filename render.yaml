@@ -3,7 +3,6 @@ services:
   - type: web
     name: cybersentinel-backend
     runtime: docker
-    repo: https://github.com/ZAID78650/CyberSentinel-X
     plan: free
     dockerfilePath: backend/Dockerfile
     envVars:
@@ -62,7 +61,6 @@ services:
   - type: web
     name: cybersentinel-frontend
     runtime: docker
-    repo: https://github.com/ZAID78650/CyberSentinel-X
     plan: free
     dockerfilePath: frontend/Dockerfile
     envVars:
