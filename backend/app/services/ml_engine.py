@@ -754,6 +754,8 @@ class AnomalyDetector:
         if not SKLEARN_AVAILABLE or len(X) < 10:
             return self._detect_heuristic(X, feature_names)
 
+        X = np.asarray(X, dtype=np.float64)
+
         # Algorithm 1: Isolation Forest
         iso = IsolationForest(n_estimators=150, contamination=contamination, random_state=42, n_jobs=-1)
         iso_labels = iso.fit_predict(X)

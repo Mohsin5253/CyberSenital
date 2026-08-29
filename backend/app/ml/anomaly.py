@@ -72,7 +72,7 @@ class AnomalyDetector:
                 self._user_fail_ratio.get(user, 0.0),             # failure ratio
                 1.0 if etype in SENSITIVE_TYPES else 0.0,         # sensitive activity
             ],
-            dtype=float,
+            dtype=np.float64,
         )
 
     def fit(self, events: List[Dict[str, Any]]) -> None:
@@ -90,7 +90,7 @@ class AnomalyDetector:
             self._user_fail_ratio = {u: (sum(v) / len(v)) for u, v in per_user.items()}
             self._n_fit = len(events)
 
-            X = np.array([self._features(e) for e in events])
+            X = np.array([self._features(e) for e in events], dtype=np.float64)
             self._model = IsolationForest(
                 contamination=self.contamination,
                 n_estimators=self.n_estimators,
