@@ -159,6 +159,57 @@ class OpenAIProvider(LLMProvider):
         return LocalModelProvider().describe_recommendation(action=action, evidence=evidence)
 
 
+class GroqProvider(LLMProvider):
+    name = "groq"
+
+    def _client(self):
+        try:
+            from openai import OpenAI  # type: ignore
+        except ImportError as exc:  # pragma: no cover
+            raise RuntimeError("openai package not installed") from exc
+        return OpenAI(
+            api_key=get_settings().groq_api_key,
+            base_url="https://api.groq.com/openai/v1"
+        )
+
+    def _chat(self, system: str, user: str) -> str:
+        try:
+            client = self._client()
+            resp = client.chat.completions.create(
+                model=get_settings().llm_model,
+                messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+                max_tokens=500,
+                temperature=0.2,
+            )
+            return resp.choices[0].message.content or ""
+        except Exception as exc:
+            logger.warning("Groq call failed, using local fallback: %s", exc)
+            return LocalModelProvider().summarize_investigation(
+                incident_title="", evidence=[], timeline_events=[], context={}
+            )
+
+    def summarize_investigation(self, *, incident_title: str, evidence: List[Dict[str, Any]],
+                                timeline_events: List[str], context: Dict[str, Any]) -> str:
+        system = "You are a SOC investigation summarizer. Be concise and evidence-based. Never invent facts not present in the evidence."
+        user = (
+            f"Incident: {incident_title}\n"
+            f"Context: {context}\n"
+            f"Timeline events: {timeline_events}\n"
+            f"Evidence: {evidence}\n"
+            "Write a 3-4 sentence investigation summary grounded only in the provided evidence."
+        )
+        return self._chat(system, user)
+
+    def verdict(self, *, evidence: List[Dict[str, Any]], risk_score: float) -> Dict[str, Any]:
+        return LocalModelProvider().verdict(evidence=evidence, risk_score=risk_score)
+
+    def explain_risk(self, *, factors: List[Dict[str, Any]], score: float) -> str:
+        return LocalModelProvider().explain_risk(factors=factors, score=score)
+
+    def describe_recommendation(self, *, action: str, evidence: List[str]) -> str:
+        return LocalModelProvider().describe_recommendation(action=action, evidence=evidence)
+
+
 class GeminiProvider(LLMProvider):
     name = "gemini"
 
@@ -209,6 +260,8 @@ def get_llm() -> LLMProvider:
         _provider = OpenAIProvider()
     elif choice == "gemini" and settings.gemini_api_key:
         _provider = GeminiProvider()
+    elif choice == "groq" and settings.groq_api_key:
+        _provider = GroqProvider()
     else:
         _provider = LocalModelProvider()
     logger.info("using LLM provider: %s", _provider.name)

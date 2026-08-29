@@ -27,9 +27,10 @@ class Settings(BaseSettings):
     refresh_token_expire_days: int = 7
 
     # LLM
-    llm_provider: str = "local"  # local | openai | gemini
+    llm_provider: str = "local"  # local | openai | gemini | groq
     openai_api_key: str = ""
     gemini_api_key: str = ""
+    groq_api_key: str = ""
     llm_model: str = "gpt-4o-mini"
 
     # OAuth / social login (empty = SSO buttons show as unconfigured)
