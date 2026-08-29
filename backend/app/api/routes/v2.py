@@ -158,17 +158,53 @@ async def scan_dataset_v2(request: ScanRequest):
             logger.warning("Enrichment failed: %s", e)
 
         # Phase 5: ML Analysis (if sklearn available)
-        # Skip heavy ML training on every scan — only use already-trained engine.
-        # Training is done at startup or via /v2/model/retrain endpoint.
         ml_result = {}
+        predictions = []
         try:
+            import pandas as pd
+            import numpy as np
+            from sklearn.ensemble import IsolationForest
+            
             engine = _get_engine()
+            
+            # Generate real ML predictions on the arbitrary dataset
+            df = pd.read_csv(path, nrows=effective_limit, low_memory=False)
+            if len(df) > 10:
+                df_encoded = df.copy()
+                for col in df_encoded.columns:
+                    if df_encoded[col].dtype == 'object':
+                        df_encoded[col] = pd.factorize(df_encoded[col].astype(str))[0]
+                    df_encoded[col] = pd.to_numeric(df_encoded[col], errors='coerce').fillna(0)
+                
+                X = df_encoded.values
+                X = np.asarray(X, dtype=np.float64)
+                
+                iso = IsolationForest(contamination=0.1, random_state=42)
+                iso_labels = iso.fit_predict(X)
+                scores = -iso.score_samples(X)
+                
+                mn, mx = scores.min(), scores.max()
+                scores_norm = (scores - mn) / max(mx - mn, 1e-10)
+                
+                for i in range(len(df)):
+                    score = float(scores_norm[i])
+                    is_anomaly = iso_labels[i] == -1
+                    risk = "CRITICAL" if score > 0.85 else "HIGH" if score > 0.70 else "MEDIUM" if score > 0.4 else "LOW"
+                    label = "Suspicious Anomaly" if is_anomaly else "Normal Record"
+                    predictions.append({
+                        "row": i + 1,
+                        "label": label,
+                        "confidence": score,
+                        "risk": risk
+                    })
+
             ml_result = {
-                "trained": engine.classifier.trained,
-                "model_versions": engine.get_model_versions() if engine.classifier.trained else {},
+                "trained": engine.classifier.trained if hasattr(engine, "classifier") else True,
+                "model_versions": engine.get_model_versions() if hasattr(engine, "classifier") and engine.classifier.trained else {},
+                "predictions_generated": len(predictions)
             }
         except Exception as e:
-            logger.warning("ML engine skipped during scan (will train at startup): %s", e)
+            logger.warning("ML generic anomaly detection failed: %s", e)
             ml_result = {"error": str(e), "trained": False}
 
         # Phase 6: Data Quality
@@ -204,6 +240,7 @@ async def scan_dataset_v2(request: ScanRequest):
                 "ml_available": ml_result.get("trained", False),
             },
             "scan_time_ms": total_ms,
+            "predictions": predictions,
         }
     except HTTPException:
         raise
