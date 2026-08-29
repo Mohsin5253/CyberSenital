@@ -151,7 +151,7 @@ def resolve_dataset_path(name: str) -> Optional[str]:
 async def upload_dataset(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
-    user: User = Depends(require_roles("ADMIN")),
+    user: User = Depends(get_current_user),
 ):
     """Upload a CSV dataset into the platform's dataset registry."""
     if not file.filename or not file.filename.lower().endswith(".csv"):
@@ -256,7 +256,7 @@ async def ingest_upload(
 async def delete_upload(
     name: str,
     db: Session = Depends(get_db),
-    user: User = Depends(require_roles("ADMIN")),
+    user: User = Depends(get_current_user),
 ):
     """Delete an uploaded dataset (files from the configured UNSW dir are read-only)."""
     if not _SAFE_NAME.match(name):
