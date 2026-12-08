@@ -2,11 +2,11 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://cybersentinel-backend-7ujn.onrender.com/api/:path*"
+      "destination": "https://cybersentinel-backend-roa2.onrender.com/api/:path*"
     },
     {
       "source": "/ws/:path*",
-      "destination": "https://cybersentinel-backend-7ujn.onrender.com/ws/:path*"
+      "destination": "https://cybersentinel-backend-roa2.onrender.com/ws/:path*"
     },
     {
       "source": "/(.*)",
