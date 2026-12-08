@@ -140,12 +140,25 @@ def test_ingest_uploaded_dataset(client, admin_headers, tmp_path):
     client.delete("/api/dataset/uploads/small.csv", headers=admin_headers)
 
 
-def test_upload_requires_admin(client, analyst_headers, tmp_path):
-    csv_path = _make_csv(tmp_path / "a.csv", [["x"]], ["col"])
+def test_upload_allowed_for_any_authenticated_user(client, analyst_headers, tmp_path):
+    # Upload and delete were opened to every signed-in role (commit cb88403);
+    # only ingest/clear stay ADMIN-only.
+    csv_path = _make_csv(tmp_path / "analyst_upload.csv", [["x"]], ["col"])
     with open(csv_path, "rb") as f:
         r = client.post(
             "/api/dataset/upload",
             headers=analyst_headers,
-            files={"file": ("a.csv", f, "text/csv")},
+            files={"file": ("analyst_upload.csv", f, "text/csv")},
         )
-    assert r.status_code == 403
+    assert r.status_code == 200, r.text
+    client.delete("/api/dataset/uploads/analyst_upload.csv", headers=analyst_headers)
+
+
+def test_upload_requires_authentication(client, tmp_path):
+    csv_path = _make_csv(tmp_path / "anon.csv", [["x"]], ["col"])
+    with open(csv_path, "rb") as f:
+        r = client.post(
+            "/api/dataset/upload",
+            files={"file": ("anon.csv", f, "text/csv")},
+        )
+    assert r.status_code == 401
