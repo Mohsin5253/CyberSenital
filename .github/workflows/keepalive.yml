@@ -1,49 +1,65 @@
 name: keepalive
 
-# Render free-tier services spin down after ~15 minutes of inactivity and the
-# first request after that can 502 while they cold-start. Pinging every 10
-# minutes keeps the deployment warm so judges never hit the cold-start window.
+# The backend runs on Render's free tier, which spins a service down after
+# ~15 minutes of inactivity; the first request after that takes about a minute
+# while it cold-starts. Pinging every 10 minutes keeps it warm.
 #
-# Note: GitHub may delay scheduled runs under heavy load; the frontend's
-# built-in retry logic covers any residual 502s either way.
+# The frontend is on Vercel and never sleeps, so it is only checked, not woken.
+#
+# Cost note: Render's free plan gives a workspace 750 instance hours a month,
+# shared by all of its free web services. Keeping this one awake around the
+# clock uses about 730 of them. If other free services share the workspace,
+# narrow the cron (for example to demo hours) or leave this workflow disabled.
+#
+# GitHub may delay scheduled runs under heavy load, and disables schedules
+# after 60 days without repository activity.
 
 on:
   schedule:
     - cron: "*/10 * * * *"
   workflow_dispatch:
 
+env:
+  BACKEND_URL: https://cybersentinel-backend-roa2.onrender.com
+  FRONTEND_URL: https://cyber-senital-gray.vercel.app
+
 jobs:
   ping:
-    name: Wake the Render deployment
+    name: Wake the Render backend
     runs-on: ubuntu-latest
     steps:
-      - name: Wake frontend (serves the SPA)
+      - name: Wake backend (direct)
+        run: |
+          # A cold start can outlast one request, so try a few times.
+          for attempt in 1 2 3; do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 120 \
+              "$BACKEND_URL/health" || echo "000")
+            echo "Backend (direct), attempt $attempt: HTTP $STATUS"
+            if [ "$STATUS" = "200" ]; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "⚠️ Backend direct check failed"
+          exit 1
+
+      - name: Check frontend (serves the SPA)
         run: |
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 \
-            https://cybersentinel-frontend.onrender.com/ || echo "000")
+            "$FRONTEND_URL/" || echo "000")
           echo "Frontend: HTTP $STATUS"
           if [ "$STATUS" != "200" ]; then
             echo "⚠️ Frontend check failed"
             exit 1
           fi
 
-      - name: Wake backend (via frontend proxy)
+      - name: Check backend (via frontend proxy)
         run: |
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 120 \
-            https://cybersentinel-frontend.onrender.com/health || echo "000")
+            "$FRONTEND_URL/api/auth/oauth/providers" || echo "000")
           echo "Backend (via proxy): HTTP $STATUS"
           if [ "$STATUS" != "200" ]; then
-            echo "⚠️ Backend check failed"
-            exit 1
-          fi
-
-      - name: Wake backend (direct)
-        run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 \
-            https://cybersentinel-backend-t5pv.onrender.com/health || echo "000")
-          echo "Backend (direct): HTTP $STATUS"
-          if [ "$STATUS" != "200" ]; then
-            echo "⚠️ Backend direct check failed"
+            echo "⚠️ Backend proxy check failed"
             exit 1
           fi
 
